@@ -39,6 +39,8 @@ export interface ApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -89,6 +91,8 @@ export interface AssetPaginationResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -114,7 +118,7 @@ export interface AuthenticationModel {
   fields?: AuthenticationFieldDescription[] | null
 }
 
-export type AuthenticationSchemeType = 'usernamePassword' | 'oAuth' | 'apiKey' | 'blockchainAddress'
+export type AuthenticationSchemeType = 'usernamePassword' | 'oAuth' | 'apiKey' | 'blockchainAddress' | 'trueAuth'
 
 export type B2BAssetType = 'equity' | 'cryptocurrency' | 'option' | 'nft'
 
@@ -167,6 +171,8 @@ export interface B2BBrokerAccountBalanceModelApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -223,6 +229,8 @@ export interface B2BBrokerAccountDetailsResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -236,9 +244,7 @@ export interface B2BBrokerAuthPromptResponse {
   status?: 'failed' | 'redirect' | 'openInBrokerModule'
   redirectLink?: string | null
   linkToken?: string | null
-  oAuthToken?: string | null
   errorMessage?: string | null
-  displayMessage?: string | null
 }
 
 export interface B2BBrokerAuthPromptResponseApiResult {
@@ -256,6 +262,8 @@ export interface B2BBrokerAuthPromptResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -321,6 +329,9 @@ export interface B2BBrokerAuthRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   phone?: string | null
   username?: string | null
   password?: string | null
@@ -345,6 +356,7 @@ export interface B2BBrokerAuthRequest {
     | 'password'
     | 'roaming'
     | 'mobile'
+    | 'passkey'
   deviceInfo?: string | null
   webData?: string | null
   authFlowStep?: AuthFlowStep | null
@@ -352,6 +364,7 @@ export interface B2BBrokerAuthRequest {
   authToken?: string | null
   redirectLink?: string | null
   confirmationEmail?: string | null
+  trueAuthAuthRequest?: TrueAuthAuthRequest | null
   /**
    * Indicates whether the sensitive fields in this request are encrypted.
    * When set to true, the following fields should be encrypted using Base64 encoding:
@@ -415,7 +428,6 @@ export interface B2BBrokerAuthResponse {
    */
   challengeExpiresInSeconds?: number | null
   errorMessage?: string | null
-  displayMessage?: string | null
   /** @deprecated */
   accessToken?: string | null
   /** @deprecated */
@@ -447,6 +459,8 @@ export interface B2BBrokerAuthResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -496,6 +510,7 @@ export interface B2BBrokerCreateCryptocurrencyTransactionResponse {
     | 'addressWhitelistRequired'
     | 'secondMfaRequired'
     | 'emailConfirmationApprovalRequired'
+    | 'travelRuleRequired'
   /** Details of the current status of the transfer, as provided by the financial institution */
   statusDetails?: string | null
   /** Details of the created transaction */
@@ -519,6 +534,8 @@ export interface B2BBrokerCreateCryptocurrencyTransactionResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -590,6 +607,9 @@ export interface B2BBrokerCreateOrderRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * Symbol to trade. For example, `AAPL` or `ETH`
    * @minLength 1
@@ -610,8 +630,11 @@ export interface B2BBrokerCreateOrderRequest {
    * @format double
    */
   price?: number
-  /** Some Stock and Crypto symbols can intersect, so the type of the asset needs to be specified explicitly. */
-  isCryptocurrency: boolean
+  /**
+   * Some Stock and Crypto symbols can intersect, so the type of the asset needs to be specified explicitly.
+   * @deprecated
+   */
+  isCryptocurrency?: boolean
   /** Indicates whether the `PaymentSymbol` is fiat or cryptocurrency */
   paymentIsCryptocurrency: boolean
   /** @deprecated */
@@ -701,6 +724,9 @@ export interface B2BBrokerCreateOrderResult {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** Side of the order. */
   side?: 'unknown' | 'buy' | 'sell'
   /**
@@ -761,6 +787,8 @@ export interface B2BBrokerCreateOrderResultApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -824,6 +852,8 @@ export interface B2BBrokerCryptocurrencyDepositAddressResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -866,6 +896,8 @@ export interface B2BBrokerCryptocurrencySymbolDetailsResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -901,6 +933,7 @@ export interface B2BBrokerCryptocurrencyTransaction {
     | 'addressWhitelistRequired'
     | 'secondMfaRequired'
     | 'emailConfirmationApprovalRequired'
+    | 'travelRuleRequired'
   /** Details of the current status of the transfer, as provided by the financial institution */
   statusDetails?: string | null
   /** The direction of the transaction */
@@ -989,6 +1022,8 @@ export interface B2BBrokerCryptocurrencyTransactionApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -1134,6 +1169,9 @@ export interface B2BBrokerOrder {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** Type of the transaction */
   transactionType?:
     | 'order'
@@ -1169,6 +1207,8 @@ export interface B2BBrokerOrderApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -1240,6 +1280,9 @@ export interface B2BBrokerOrderListRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * The cursor to retrieve the next page of transactions.
    * Providing it will cause the response to only return changes after this update.
@@ -1297,6 +1340,8 @@ export interface B2BBrokerOrderListResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -1370,6 +1415,9 @@ export interface B2BBrokerOrderRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** @minLength 1 */
   id: string
   /** Should be provided for Coinbase. */
@@ -1416,6 +1464,8 @@ export interface B2BBrokerOrderSymbolInfoApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -1494,6 +1544,9 @@ export interface B2BBrokerPreviewOrderResult {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** @format double */
   fee?: number | null
   feeText?: string | null
@@ -1523,6 +1576,8 @@ export interface B2BBrokerPreviewOrderResultApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -1535,7 +1590,6 @@ export interface B2BBrokerPreviewOrderResultApiResult {
 export interface B2BBrokerRefreshTokenResponse {
   status?: 'failed' | 'succeeded' | 'mfaRequired'
   errorMessage?: string | null
-  displayMessage?: string | null
   /** @deprecated */
   account?: BrokerAccount | null
   /** @deprecated */
@@ -1564,6 +1618,8 @@ export interface B2BBrokerRefreshTokenResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -1635,6 +1691,9 @@ export interface B2BBrokerSymbolInfoForOrderRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * Symbol to trade. For example, `AAPL` or `ETH`
    * @minLength 1
@@ -1655,8 +1714,11 @@ export interface B2BBrokerSymbolInfoForOrderRequest {
    * @format double
    */
   price?: number
-  /** Some Stock and Crypto symbols can intersect, so the type of the asset needs to be specified explicitly. */
-  isCryptocurrency: boolean
+  /**
+   * Some Stock and Crypto symbols can intersect, so the type of the asset needs to be specified explicitly.
+   * @deprecated
+   */
+  isCryptocurrency?: boolean
   /** Indicates whether the `PaymentSymbol` is fiat or cryptocurrency */
   paymentIsCryptocurrency: boolean
   /** @deprecated */
@@ -1758,6 +1820,9 @@ export interface B2BBrokerTradingFeatureInfo {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** Account Id of the integration. */
   accountId?: string | null
   /** Model, describing the ability to place cryptocurrency orders. */
@@ -1810,6 +1875,8 @@ export interface B2BBrokerTradingFeatureInfoApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -1886,6 +1953,8 @@ export interface B2BBrokerTransactionsListModelApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -1952,6 +2021,9 @@ export interface B2BBrokersHealthStatus {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** Name of the integration */
   name?: string | null
   /** Is the communication with the integration up */
@@ -1989,6 +2061,8 @@ export interface B2BBrokersHealthStatusListApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -2018,6 +2092,8 @@ export interface B2BFiatPortfolioModelApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -2145,6 +2221,8 @@ export interface B2BPortfolioModelApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -2152,37 +2230,6 @@ export interface B2BPortfolioModelApiResult {
   errorType?: string | null
   readonly errorData?: any
   content?: B2BPortfolioModel | null
-}
-
-export interface B2BPriceInfo {
-  /** @format double */
-  price?: number
-  /** @format int64 */
-  timestamp?: number
-}
-
-export interface B2BPriceInfoApiResult {
-  readonly status?:
-    | 'ok'
-    | 'serverFailure'
-    | 'permissionDenied'
-    | 'badRequest'
-    | 'notFound'
-    | 'conflict'
-    | 'tooManyRequest'
-    | 'locked'
-    | 'unavailableForLegalReasons'
-  /** A message generated by the API */
-  message?: string | null
-  /** User-friendly display message that can be presented to the end user */
-  displayMessage?: string | null
-  /**
-   * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
-   * All possible error types are available in the documentation.
-   */
-  errorType?: string | null
-  readonly errorData?: any
-  content?: B2BPriceInfo | null
 }
 
 export type B2BTransactionType =
@@ -2210,33 +2257,23 @@ export interface BalanceBrokerBaseRequest {
    *
    * ### Supported integrations:
    * ```Robinhood```
-   * ```ETrade```
-   * ```Alpaca```
-   * ```WeBull```
-   * ```Stash```
-   * ```InteractiveBrokers```
-   * ```Public```
    * ```Coinbase```
    * ```Kraken```
-   * ```CoinbasePro```
    * ```CryptoCom```
    * ```Binance```
    * ```Gemini```
    * ```OkCoin```
    * ```KuCoin```
-   * ```Etoro```
    * ```CexIo```
    * ```BinanceInternational```
    * ```Bitstamp```
    * ```GateIo```
-   * ```Acorns```
    * ```Okx```
    * ```BitFlyer```
    * ```Coinlist```
    * ```Huobi```
    * ```Bitfinex```
    * ```KrakenDirect```
-   * ```Vanguard```
    * ```BinanceInternationalDirect```
    * ```BitfinexDirect```
    * ```Bybit```
@@ -2251,6 +2288,8 @@ export interface BalanceBrokerBaseRequest {
    * ```BitsoDirect```
    * ```BybitDirect```
    * ```ParibuOAuth```
+   * ```BinanceTrDirect```
+   * ```BybitDirectMobile```
    */
   type:
     | 'robinhood'
@@ -2307,6 +2346,81 @@ export interface BalanceBrokerBaseRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
+}
+
+export interface BridgingDetails {
+  /**
+   * The ID of the bridging direction that was used to generate the preview.
+   * @format uuid
+   */
+  bridgingDirectionId?: string
+  targetAddress?: string | null
+}
+
+export type BridgingOperationStatus =
+  | 'recordCreated'
+  | 'registeredInProvider'
+  | 'sourceTransferStarted'
+  | 'inReview'
+  | 'providerAwaitingSourceTransfer'
+  | 'providerFundsReceived'
+  | 'providerProcessingPayment'
+  | 'providerProcessedPayment'
+  | 'providerSetUndeliverable'
+  | 'returned'
+  | 'refundRegisteredInProvider'
+  | 'providerAwaitingSourceRefundTransfer'
+  | 'providerRefundFundsReceived'
+  | 'providerProcessingRefundPayment'
+  | 'providerProcessedRefundPayment'
+  | 'refunded'
+  | 'canceled'
+  | 'failed'
+
+export interface BridgingTimelineEvent {
+  eventType?: string | null
+  description?: string | null
+  /** @format int64 */
+  timestamp?: number
+}
+
+export interface BridgingTransferDetailsModel {
+  status?:
+    | 'recordCreated'
+    | 'registeredInProvider'
+    | 'sourceTransferStarted'
+    | 'inReview'
+    | 'providerAwaitingSourceTransfer'
+    | 'providerFundsReceived'
+    | 'providerProcessingPayment'
+    | 'providerProcessedPayment'
+    | 'providerSetUndeliverable'
+    | 'returned'
+    | 'refundRegisteredInProvider'
+    | 'providerAwaitingSourceRefundTransfer'
+    | 'providerRefundFundsReceived'
+    | 'providerProcessingRefundPayment'
+    | 'providerProcessedRefundPayment'
+    | 'refunded'
+    | 'canceled'
+    | 'failed'
+  statusDescription?: string | null
+  targetSide?: BridgingTransferSide | null
+  sourceSide?: BridgingTransferSide | null
+  timeline?: BridgingTimelineEvent[] | null
+}
+
+export interface BridgingTransferSide {
+  networkName?: string | null
+  symbol?: string | null
+  /** @format double */
+  amount?: number
+  transactionHash?: string | null
+  /** @format uri */
+  infoUrl?: string | null
 }
 
 export interface BrokerAccount {
@@ -2424,8 +2538,11 @@ export interface BrokerAuthenticationScheme {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** Type of authentication for the integration. */
-  authenticationSchemeType?: 'usernamePassword' | 'oAuth' | 'apiKey' | 'blockchainAddress'
+  authenticationSchemeType?: 'usernamePassword' | 'oAuth' | 'apiKey' | 'blockchainAddress' | 'trueAuth'
   /** Set of fields that should be provided in the initial POST `authenticate` request. */
   initialAuthenticationModel?: AuthenticationModel | null
   /** Set of fields that should be provided depending on the status of the response of the first POST `authenticate` request. */
@@ -2434,6 +2551,7 @@ export interface BrokerAuthenticationScheme {
   mfaSchemes?: MfaScheme[] | null
   /** Optional URL with the instructions explaining how to create a set of API key/secret for the integration, can be shown to the end user. */
   instructionsUrl?: string | null
+  trueAuthAuthenticaion?: BrokerTrueAuthAuthenticationScheme | null
 }
 
 export interface BrokerAuthenticationSchemeIReadOnlyCollectionApiResult {
@@ -2451,6 +2569,8 @@ export interface BrokerAuthenticationSchemeIReadOnlyCollectionApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -2522,6 +2642,9 @@ export interface BrokerBaseRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
 }
 
 export interface BrokerCreateCryptocurrencyTransactionRequest {
@@ -2586,6 +2709,9 @@ export interface BrokerCreateCryptocurrencyTransactionRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** Additional data to send on-chain (optional, depends on an integration) */
   data?: string | null
   /**
@@ -2634,6 +2760,8 @@ export interface BrokerCreateCryptocurrencyTransactionRequest {
   challengeId?: string | null
   tryAnotherMfa?: boolean
   travelRuleOptions?: TransferTravelRuleOptions | null
+  /** Store the preview id to be used for the transaction. Can be used as idempotency key for external API calls. */
+  previewId?: string | null
 }
 
 export interface BrokerCryptocurrencyChain {
@@ -2714,6 +2842,9 @@ export interface BrokerCryptocurrencyDepositAddressRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * Symbol of the required cryptocurrency, e.g. ETH or BTC.
    * Can be used instead of the `AddressType` field.
@@ -2813,6 +2944,9 @@ export interface BrokerCryptocurrencyTransactionDetailsRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** Type of the address of the transferred asset. Can be used instead of the `Symbol` field. */
   addressType?: CryptocurrencyAddressType | null
   /** Transaction Id by the financial institution */
@@ -2855,6 +2989,7 @@ export type BrokerCryptocurrencyTransactionStatus =
   | 'addressWhitelistRequired'
   | 'secondMfaRequired'
   | 'emailConfirmationApprovalRequired'
+  | 'travelRuleRequired'
 
 export type BrokerCryptocurrencyTransactionType = 'unknown' | 'deposit' | 'withdrawal'
 
@@ -3000,6 +3135,8 @@ export interface BrokerPortfolioValueModelApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -3065,6 +3202,9 @@ export interface BrokerRefreshTokenRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** @minLength 1 */
   refreshToken: string
   /**
@@ -3151,6 +3291,9 @@ export interface BrokerTransactionsListRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * Number of records to include in the response.
    *
@@ -3175,6 +3318,23 @@ export interface BrokerTransactionsListRequest {
    * @format int64
    */
   from?: number | null
+}
+
+export interface BrokerTrueAuthAuthenticationScheme {
+  /** The login url page to show in the webview. */
+  loginUrl: string | null
+  /** The login page to check against for successful login */
+  successfulLoginUri: string | null
+  /**
+   * The urls from where cookies are fetched.
+   * @uniqueItems true
+   */
+  cookieDomains: string[] | null
+  /**
+   * The headers that are required for authentication.
+   * @uniqueItems true
+   */
+  requiredHeaderNames?: string[] | null
 }
 
 export type BrokerType =
@@ -3232,6 +3392,9 @@ export type BrokerType =
   | 'paribuOAuth'
   | 'payPalConnect'
   | 'binanceTrDirect'
+  | 'coinbaseRamp'
+  | 'bybitDirectMobile'
+  | 'sandbox'
 
 export interface CatalogLink {
   /**
@@ -3261,6 +3424,8 @@ export interface CatalogLinkApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -3344,6 +3509,9 @@ export interface ConfigureTransferRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * The authentication token of the target integration. Can be used alternatively to the list of requested address (`toAddresses`).
    * If used, `toType` should also be provided.
@@ -3390,8 +3558,6 @@ export interface ConfigureTransferResponse {
     | 'kycRequired'
     | 'fromIntegrationNotSupported'
     | 'toIntegrationNotSupported'
-  /** Error message, if the operation did not complete successfully. */
-  errorMessage?: string | null
   /** List of holdings on the source account. */
   holdings?: ConfigureTransferResultHolding[] | null
   /**
@@ -3431,6 +3597,8 @@ export interface ConfigureTransferResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -3469,6 +3637,8 @@ export interface ConfigureTransferResultHolding {
    * @format uri
    */
   logoUrl?: string | null
+  /** Specifies if the asset is used for bridging between networks. */
+  isBridgingAsset?: boolean | null
 }
 
 export interface ConfigureTransferResultNetwork {
@@ -3534,6 +3704,7 @@ export interface ConfigureTransferResultNetwork {
    * @format double
    */
   minimumRequiredForTransferAmount?: number | null
+  caipNetworkId?: string | null
   /**
    * Logo url for network.
    * @format uri
@@ -3585,10 +3756,27 @@ export type CryptocurrencyFundingOptionType =
   | 'cryptocurrencyBuyingPowerConversion'
   | 'cryptocurrencyMultiStepConversion'
 
+/**
+ * Represents the distribution of a DeFi position across different networks and addresses.
+ * This class holds the network-specific information, wallet address, and the amount of cryptocurrency
+ * allocated to each network and address for self-custody (DeFi) wallets.
+ */
+export interface DeFiPositionDistribution {
+  /** Cryptocurrency CAIP-2 network ID associated with this distribution. */
+  caipNetworkId: string | null
+  /** The wallet address on the specific network. */
+  address: string | null
+  /**
+   * Amount of cryptocurrency allocated to this network and address.
+   * @format double
+   */
+  amount: number
+}
+
 export interface DeFiWalletHealthStatusInfo {
   /** @format uuid */
-  id?: string
-  name?: string | null
+  id: string
+  name: string | null
 }
 
 /** Verifications data. */
@@ -3616,6 +3804,7 @@ export interface DeFiWalletVerification {
     | 'sui'
     | 'aptos'
     | 'tvm'
+    | 'injective'
   /** Verification method. */
   verificationMethod?: 'signedMessage'
   /** Original message. */
@@ -3650,6 +3839,8 @@ export interface DeFiWalletVerificationResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -3659,6 +3850,8 @@ export interface DeFiWalletVerificationResponseApiResult {
   /** Verifications response. */
   content?: DeFiWalletVerificationResponse | null
 }
+
+export type DeviceType = 'unknown' | 'android' | 'ios' | 'web'
 
 /** Exchange account info request. */
 export interface ExchangeAccountInfoRequest {
@@ -3737,6 +3930,9 @@ export interface ExecuteTransferRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * Id of the Preview of the transfer.
    * @format uuid
@@ -3797,6 +3993,8 @@ export interface ExecuteTransferResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -3832,6 +4030,7 @@ export interface ExecuteTransferResultResponse {
     | 'addressWhitelistRequired'
     | 'secondMfaRequired'
     | 'emailConfirmationApprovalRequired'
+    | 'travelRuleRequired'
   /** Details of the current status of the transfer, as provided by the integration. */
   statusDetails?: string | null
   /** The address of the source account or wallet. */
@@ -3912,9 +4111,9 @@ export interface GetLinkTokenRequest {
   /**
    * A unique Id representing the end user. Typically this will be a user Id from the
    * client application. Personally identifiable information, such as an email address or phone number,
-   * should not be used. 50 characters length maximum.
+   * should not be used. 300 characters length maximum.
    * @minLength 1
-   * @maxLength 50
+   * @maxLength 300
    */
   userId: string
   /**
@@ -4042,6 +4241,9 @@ export interface HoldingsModel {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** External institution's account id (returned by the institution) */
   accountId?: string | null
   /** Friendly name of the connected institution */
@@ -4069,6 +4271,8 @@ export interface HoldingsModelApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -4140,6 +4344,9 @@ export interface HoldingsRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   includeMarketValue?: boolean
 }
 
@@ -4176,6 +4383,8 @@ export interface InitializeTransfersForLinkRequest {
    * Deposit (default): The user is transferring crypto to a wallet they own on your platform.
    * Payment: The user is transferring crypto to a wallet your company owns in exchange for receiving a good or service.
    * Onramp: The user is using balances and linked payment methods in an exchange account to fund the purchase of crypto in their wallet on your platform.
+   * FiatOnRamp: The user is purchasing crypto using a bank transfer (e.g. SPEI, SEPA).
+   * FiatOffRamp: The user is selling crypto to receive fiat via a bank transfer.
    */
   transferType?: TransferTypeEnum | null
   /**
@@ -4279,6 +4488,9 @@ export interface IntegrationModel {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** DeFi wallet provider identifier. */
   deFiWalletProviderId?: string | null
   /** Integration categories. */
@@ -4354,6 +4566,9 @@ export interface IntegrationNetwork {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
 }
 
 export interface IntegrationNetworkResponse {
@@ -4375,6 +4590,8 @@ export interface IntegrationNetworkResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -4385,6 +4602,11 @@ export interface IntegrationNetworkResponseApiResult {
 }
 
 export interface IntegrationNetworksModelResponse {
+  /**
+   * Integration unique identifier.
+   * @format uuid
+   */
+  id?: string
   /** Type of the integration. */
   type?:
     | 'robinhood'
@@ -4441,8 +4663,13 @@ export interface IntegrationNetworksModelResponse {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
+  /** Name of the integration. */
+  name?: string | null
   /** The list of supported networks and corresponding tokens for the integration. */
-  networks?: NetworkResponse[] | null
+  networks?: NetworkResponseWithSupportedDevices[] | null
   /** Specifies if the integration supports outgoing transfers. */
   supportsOutgoingTransfers?: boolean
   /** Specifies if the integration supports incoming transfers. */
@@ -4494,6 +4721,8 @@ export interface IntegrationsResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -4506,6 +4735,7 @@ export interface IntegrationsResponseApiResult {
 
 export interface LinkTokenModel {
   linkToken?: string | null
+  paymentLink?: string | null
 }
 
 export interface LinkTokenModelApiResult {
@@ -4523,6 +4753,8 @@ export interface LinkTokenModelApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -4566,6 +4798,8 @@ export interface LinkTokenTransferOptions {
    * Deposit: The user is transferring crypto to a wallet they own on your platform.
    * Payment: The user is transferring crypto to a wallet your company owns in exchange for receiving a good or service.
    * Onramp: The user is using balances and linked payment methods in an exchange account to fund the purchase of crypto in their wallet on your platform.
+   * FiatOnRamp: The user is purchasing crypto using a bank transfer (e.g. SPEI, SEPA).
+   * FiatOffRamp: The user is selling crypto to receive fiat via a bank transfer.
    */
   transferType?: TransferTypeEnum | null
   /**
@@ -4584,6 +4818,11 @@ export interface LinkTokenTransferOptions {
   description?: string | null
   /** Goods details for the transaction. (Binance Pay) */
   goodsDetails?: GoodsDetails[] | null
+  /**
+   * Link presents the user with the option to generate a unique payment link for Mesh pay scenarios.
+   * If this param is true, a unique payment link will be returned.
+   */
+  generatePayLink?: boolean
 }
 
 export interface ManagedBrokerCryptocurrencyDepositAddressRequest {
@@ -4648,6 +4887,9 @@ export interface ManagedBrokerCryptocurrencyDepositAddressRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * Symbol of the required cryptocurrency, e.g. ETH or BTC.
    * Can be used instead of the `AddressType` field.
@@ -4682,6 +4924,7 @@ export type MfaType =
   | 'password'
   | 'roaming'
   | 'mobile'
+  | 'passkey'
 
 export interface NetworkModelResponse {
   networks?: NetworkResponseWithIntegrations[] | null
@@ -4702,6 +4945,8 @@ export interface NetworkModelResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -4709,25 +4954,6 @@ export interface NetworkModelResponseApiResult {
   errorType?: string | null
   readonly errorData?: any
   content?: NetworkModelResponse | null
-}
-
-/** Crypto network. */
-export interface NetworkResponse {
-  /**
-   * The Id of the network in Mesh system. Should be used to initiate transfers.
-   * @format uuid
-   */
-  id?: string
-  /** The name if the network. */
-  name?: string | null
-  /** The Inner id of the chain, used for reference. For example, Polygon's (MATIC) chain Id is 137. */
-  chainId?: string | null
-  /** Network logo URL. */
-  logoUrl?: string | null
-  /** The list of tokens that are currently supported to be transferred using the network. */
-  supportedTokens?: string[] | null
-  /** The symbol of the network's native cryptocurrency. */
-  nativeSymbol?: string | null
 }
 
 /** Crypto network. */
@@ -4784,10 +5010,30 @@ export interface NetworkResponseWithIntegrations {
     | 'sui'
     | 'aptos'
     | 'tvm'
+    | 'injective'
   /** The list of tokens that are currently supported to be transferred using the network. */
   tokens?: NetworkResponseToken[] | null
   /** The list of types of integrations that are currently supported to perform transfers over the network. */
   supportedBrokerTypes?: BrokerType[] | null
+}
+
+export interface NetworkResponseWithSupportedDevices {
+  /**
+   * The Id of the network in Mesh system. Should be used to initiate transfers.
+   * @format uuid
+   */
+  id?: string
+  /** The name if the network. */
+  name?: string | null
+  /** The Inner id of the chain, used for reference. For example, Polygon's (MATIC) chain Id is 137. */
+  chainId?: string | null
+  /** Network logo URL. */
+  logoUrl?: string | null
+  /** The list of tokens that are currently supported to be transferred using the network. */
+  supportedTokens?: string[] | null
+  /** The symbol of the network's native cryptocurrency. */
+  nativeSymbol?: string | null
+  supportedDevices?: DeviceType[] | null
 }
 
 export type NetworkTransferIneligibilityReason =
@@ -4803,6 +5049,8 @@ export type NetworkTransferIneligibilityReason =
   | 'requestedAmountBelowClientMinimum'
   | 'requestedAmountAboveClientMaximum'
   | 'noPrice'
+  | 'nyCoinbaseUserRestrictions'
+  | 'gasFeeAssetAndBalanceNotEnough'
 
 export type NetworkType =
   | 'unknown'
@@ -4820,6 +5068,7 @@ export type NetworkType =
   | 'sui'
   | 'aptos'
   | 'tvm'
+  | 'injective'
 
 export type NftBlockchain = 'ethereum' | 'polygon' | 'klaytn'
 
@@ -4894,34 +5143,24 @@ export interface PortfolioBrokerBaseRequest {
    *
    * ### Supported integrations:
    * ```Robinhood```
-   * ```ETrade```
-   * ```Alpaca```
-   * ```WeBull```
-   * ```Stash```
-   * ```InteractiveBrokers```
-   * ```Public```
    * ```Coinbase```
    * ```Kraken```
-   * ```CoinbasePro```
    * ```CryptoCom```
    * ```OpenSea```
    * ```Binance```
    * ```Gemini```
    * ```OkCoin```
    * ```KuCoin```
-   * ```Etoro```
    * ```CexIo```
    * ```BinanceInternational```
    * ```Bitstamp```
    * ```GateIo```
-   * ```Acorns```
    * ```Okx```
    * ```BitFlyer```
    * ```Coinlist```
    * ```Huobi```
    * ```Bitfinex```
    * ```KrakenDirect```
-   * ```Vanguard```
    * ```BinanceInternationalDirect```
    * ```BitfinexDirect```
    * ```Bybit```
@@ -4937,6 +5176,8 @@ export interface PortfolioBrokerBaseRequest {
    * ```BinanceOAuth```
    * ```BybitDirect```
    * ```ParibuOAuth```
+   * ```BinanceTrDirect```
+   * ```BybitDirectMobile```
    * ```DeFiWallet```
    */
   type:
@@ -4994,6 +5235,9 @@ export interface PortfolioBrokerBaseRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
 }
 
 export interface PortfolioFiatBalance {
@@ -5023,34 +5267,24 @@ export interface PortfolioHoldingsRequest {
    *
    * ### Supported integrations:
    * ```Robinhood```
-   * ```ETrade```
-   * ```Alpaca```
-   * ```WeBull```
-   * ```Stash```
-   * ```InteractiveBrokers```
-   * ```Public```
    * ```Coinbase```
    * ```Kraken```
-   * ```CoinbasePro```
    * ```CryptoCom```
    * ```OpenSea```
    * ```Binance```
    * ```Gemini```
    * ```OkCoin```
    * ```KuCoin```
-   * ```Etoro```
    * ```CexIo```
    * ```BinanceInternational```
    * ```Bitstamp```
    * ```GateIo```
-   * ```Acorns```
    * ```Okx```
    * ```BitFlyer```
    * ```Coinlist```
    * ```Huobi```
    * ```Bitfinex```
    * ```KrakenDirect```
-   * ```Vanguard```
    * ```BinanceInternationalDirect```
    * ```BitfinexDirect```
    * ```Bybit```
@@ -5066,6 +5300,8 @@ export interface PortfolioHoldingsRequest {
    * ```BinanceOAuth```
    * ```BybitDirect```
    * ```ParibuOAuth```
+   * ```BinanceTrDirect```
+   * ```BybitDirectMobile```
    * ```DeFiWallet```
    */
   type:
@@ -5123,6 +5359,9 @@ export interface PortfolioHoldingsRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   includeMarketValue?: boolean
 }
 
@@ -5141,6 +5380,11 @@ export interface Position {
    * @format double
    */
   costBasis?: number | null
+  /**
+   * Breakdown of crypto distribution across different networks and addresses.
+   * This data is populated only for self-custody (DeFi) wallets.
+   */
+  distribution?: DeFiPositionDistribution[] | null
 }
 
 export interface PositionWithMarketValue {
@@ -5158,6 +5402,11 @@ export interface PositionWithMarketValue {
    * @format double
    */
   costBasis?: number | null
+  /**
+   * Breakdown of crypto distribution across different networks and addresses.
+   * This data is populated only for self-custody (DeFi) wallets.
+   */
+  distribution?: DeFiPositionDistribution[] | null
   /**
    * Market value of the asset: amount of asset multiplied by last asset value.
    * @format double
@@ -5186,6 +5435,11 @@ export interface PositionWithReturn {
    */
   costBasis?: number | null
   /**
+   * Breakdown of crypto distribution across different networks and addresses.
+   * This data is populated only for self-custody (DeFi) wallets.
+   */
+  distribution?: DeFiPositionDistribution[] | null
+  /**
    * Market value of the asset: amount of asset multiplied by last asset value.
    * @format double
    */
@@ -5211,7 +5465,7 @@ export interface PositionWithReturn {
    * @format double
    */
   returnPercentage?: number | null
-  /** Company name of the relative asset/ */
+  /** Company name of the relative asset. */
   companyName?: string | null
   /**
    * Total daily return of investment for this asset. Can be negative.
@@ -5287,6 +5541,9 @@ export interface PreviewTransferRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * The authentication token of the target integration. Can be used alternatively to the address in the `ToAddress` field.
    * If used, `toType` should also be provided.
@@ -5323,6 +5580,8 @@ export interface PreviewTransferRequest {
    * @maxLength 128
    */
   transactionId?: string | null
+  /** Indicates that the transfer is a bridging transfer. */
+  isBridging?: boolean | null
   /** Specifies if all the fees are included in the amount to transfer. */
   isInclusiveFeeEnabled?: boolean
 }
@@ -5330,8 +5589,6 @@ export interface PreviewTransferRequest {
 export interface PreviewTransferResponse {
   /** The status of the operation. */
   status?: 'succeeded' | 'failed' | 'requiresFunding'
-  /** Error message, if the operation did not complete successfully. */
-  errorMessage?: string | null
   /** Result of the preview. */
   previewResult?: PreviewTransferResult | null
   transferBalanceFundingAvailability?: TransferBalanceFundingAvailability | null
@@ -5354,6 +5611,8 @@ export interface PreviewTransferResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -5368,7 +5627,7 @@ export interface PreviewTransferResult {
    * The Id of the preview of the transfer. Should be used to commit the transfer using `Execute` endpoint.
    * @format uuid
    */
-  previewId?: string
+  previewId?: string | null
   /**
    * The period of time in seconds during which the transfer can be committed.
    * @format int32
@@ -5376,6 +5635,8 @@ export interface PreviewTransferResult {
   previewExpiresIn?: number
   /** Obtained address that will be used to send the transfer. Not guaranteed to be returned by some of integrations. */
   fromAddress?: string | null
+  /** Obtained address that will be used to refund the transfer. Not guaranteed to be returned by some of integrations. */
+  refundAddress?: string | null
   /** The target address to send the asset to. */
   toAddress?: string | null
   /** Secondary address identifier for coins like XRP, XMR etc. */
@@ -5383,7 +5644,7 @@ export interface PreviewTransferResult {
   /** Symbol of the asset to be sent. */
   symbol?: string | null
   /**
-   * Amount in symbol. If the transfer was requested using `AmounInFiat` field, this field represents the exact amount
+   * Amount in symbol. If the transfer was requested using `AmountInFiat` field, this field represents the exact amount
    * of the asset that will be transferred.
    * @format double
    */
@@ -5423,6 +5684,8 @@ export interface PreviewTransferResult {
    * covered by the `InstitutionTransferFee`.
    */
   estimatedNetworkGasFee?: TransferFee | null
+  /** The gas fee values in EIP 1559 standard that is estimated to be taken by the network. */
+  estimatedNetworkGasFeeDetails?: TransferFeeDetails | null
   /**
    * Number of decimal places used to represent the token's smallest unit
    * @format int32
@@ -5458,8 +5721,10 @@ export interface PreviewTransferResult {
    * Deposit: The user is transferring crypto to a wallet they own on your platform.
    * Payment: The user is transferring crypto to a wallet your company owns in exchange for receiving a good or service.
    * Onramp: The user is using balances and linked payment methods in an exchange account to fund the purchase of crypto in their wallet on your platform.
+   * FiatOnRamp: The user is purchasing crypto using a bank transfer (e.g. SPEI, SEPA).
+   * FiatOffRamp: The user is selling crypto to receive fiat via a bank transfer.
    */
-  transferType?: 'deposit' | 'payment' | 'onramp'
+  transferType?: TransferTypeEnum | null
   isCustomClientFeeProvided?: boolean
   /**
    * Amount in symbol after the client fees are applied. This field represents the exact amount
@@ -5495,6 +5760,15 @@ export interface PreviewTransferResult {
   isMaximumAmount?: boolean
   /** Indicates the fiat currency that is used to calculate transfer amounts. */
   fiatCurrency?: string | null
+  /** Indicates if the transfer is a bridging transfer, meaning that the transfer will be swapped between two different networks. */
+  isBridging?: boolean
+  /** Details of the bridging operation, in case the transfer is a bridging transfer. */
+  bridgingDetails?: BridgingDetails | null
+  /**
+   * Total amount of the transfer including all fees (include smart funding conversion fees), converted to fiat.
+   * @format double
+   */
+  totalEstimatedAmountPlusConversionFeesInFiat?: number
 }
 
 export type PreviewTransferStatus = 'succeeded' | 'failed' | 'requiresFunding'
@@ -5708,6 +5982,9 @@ export interface QuoteTransferRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * Flat fee in crypto to be charged as a partner fee
    * @format double
@@ -5793,6 +6070,9 @@ export interface QuoteTransferResponse {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** Is the transaction is possible based on the minimum transfer amount of the selected exchange */
   isEligible?: boolean
   /**
@@ -5868,6 +6148,8 @@ export interface QuoteTransferResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -5902,6 +6184,8 @@ export interface StringApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -5944,6 +6228,8 @@ export interface TokenNetworksResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -5964,21 +6250,13 @@ export interface TransactionsB2BBrokerCreateOrderRequest {
    *
    * ### Supported integrations:
    * ```Robinhood```
-   * ```ETrade```
-   * ```Alpaca```
-   * ```WeBull```
-   * ```Stash```
-   * ```InteractiveBrokers```
-   * ```Public```
    * ```Coinbase```
    * ```Kraken```
-   * ```CoinbasePro```
    * ```CryptoCom```
    * ```Binance```
    * ```Gemini```
    * ```OkCoin```
    * ```KuCoin```
-   * ```Etoro```
    * ```CexIo```
    * ```BinanceInternational```
    * ```Bitstamp```
@@ -5989,7 +6267,6 @@ export interface TransactionsB2BBrokerCreateOrderRequest {
    * ```Huobi```
    * ```Bitfinex```
    * ```KrakenDirect```
-   * ```Vanguard```
    * ```BinanceInternationalDirect```
    * ```Bybit```
    * ```CoinbasePrime```
@@ -6050,6 +6327,9 @@ export interface TransactionsB2BBrokerCreateOrderRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * Symbol to trade. For example, `AAPL` or `ETH`
    * @minLength 1
@@ -6070,8 +6350,11 @@ export interface TransactionsB2BBrokerCreateOrderRequest {
    * @format double
    */
   price?: number
-  /** Some Stock and Crypto symbols can intersect, so the type of the asset needs to be specified explicitly. */
-  isCryptocurrency: boolean
+  /**
+   * Some Stock and Crypto symbols can intersect, so the type of the asset needs to be specified explicitly.
+   * @deprecated
+   */
+  isCryptocurrency?: boolean
   /** Indicates whether the `PaymentSymbol` is fiat or cryptocurrency */
   paymentIsCryptocurrency: boolean
   /** @deprecated */
@@ -6113,21 +6396,13 @@ export interface TransactionsB2BBrokerOrderListRequest {
    *
    * ### Supported integrations:
    * ```Robinhood```
-   * ```ETrade```
-   * ```Alpaca```
-   * ```WeBull```
-   * ```Stash```
-   * ```InteractiveBrokers```
-   * ```Public```
    * ```Coinbase```
    * ```Kraken```
-   * ```CoinbasePro```
    * ```CryptoCom```
    * ```Binance```
    * ```Gemini```
    * ```OkCoin```
    * ```KuCoin```
-   * ```Etoro```
    * ```CexIo```
    * ```BinanceInternational```
    * ```Bitstamp```
@@ -6138,7 +6413,6 @@ export interface TransactionsB2BBrokerOrderListRequest {
    * ```Huobi```
    * ```Bitfinex```
    * ```KrakenDirect```
-   * ```Vanguard```
    * ```BinanceInternationalDirect```
    * ```Bybit```
    * ```CoinbasePrime```
@@ -6199,6 +6473,9 @@ export interface TransactionsB2BBrokerOrderListRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * The cursor to retrieve the next page of transactions.
    * Providing it will cause the response to only return changes after this update.
@@ -6235,21 +6512,13 @@ export interface TransactionsB2BBrokerOrderRequest {
    *
    * ### Supported integrations:
    * ```Robinhood```
-   * ```ETrade```
-   * ```Alpaca```
-   * ```WeBull```
-   * ```Stash```
-   * ```InteractiveBrokers```
-   * ```Public```
    * ```Coinbase```
    * ```Kraken```
-   * ```CoinbasePro```
    * ```CryptoCom```
    * ```Binance```
    * ```Gemini```
    * ```OkCoin```
    * ```KuCoin```
-   * ```Etoro```
    * ```CexIo```
    * ```BinanceInternational```
    * ```Bitstamp```
@@ -6260,7 +6529,6 @@ export interface TransactionsB2BBrokerOrderRequest {
    * ```Huobi```
    * ```Bitfinex```
    * ```KrakenDirect```
-   * ```Vanguard```
    * ```BinanceInternationalDirect```
    * ```Bybit```
    * ```CoinbasePrime```
@@ -6321,6 +6589,9 @@ export interface TransactionsB2BBrokerOrderRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** @minLength 1 */
   id: string
   /** Should be provided for Coinbase. */
@@ -6344,21 +6615,13 @@ export interface TransactionsB2BBrokerSymbolInfoForOrderRequest {
    *
    * ### Supported integrations:
    * ```Robinhood```
-   * ```ETrade```
-   * ```Alpaca```
-   * ```WeBull```
-   * ```Stash```
-   * ```InteractiveBrokers```
-   * ```Public```
    * ```Coinbase```
    * ```Kraken```
-   * ```CoinbasePro```
    * ```CryptoCom```
    * ```Binance```
    * ```Gemini```
    * ```OkCoin```
    * ```KuCoin```
-   * ```Etoro```
    * ```CexIo```
    * ```BinanceInternational```
    * ```Bitstamp```
@@ -6369,7 +6632,6 @@ export interface TransactionsB2BBrokerSymbolInfoForOrderRequest {
    * ```Huobi```
    * ```Bitfinex```
    * ```KrakenDirect```
-   * ```Vanguard```
    * ```BinanceInternationalDirect```
    * ```Bybit```
    * ```CoinbasePrime```
@@ -6430,6 +6692,9 @@ export interface TransactionsB2BBrokerSymbolInfoForOrderRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * Symbol to trade. For example, `AAPL` or `ETH`
    * @minLength 1
@@ -6450,8 +6715,11 @@ export interface TransactionsB2BBrokerSymbolInfoForOrderRequest {
    * @format double
    */
   price?: number
-  /** Some Stock and Crypto symbols can intersect, so the type of the asset needs to be specified explicitly. */
-  isCryptocurrency: boolean
+  /**
+   * Some Stock and Crypto symbols can intersect, so the type of the asset needs to be specified explicitly.
+   * @deprecated
+   */
+  isCryptocurrency?: boolean
   /** Indicates whether the `PaymentSymbol` is fiat or cryptocurrency */
   paymentIsCryptocurrency: boolean
   /** @deprecated */
@@ -6494,21 +6762,13 @@ export interface TransactionsBrokerBaseRequest {
    *
    * ### Supported integrations:
    * ```Robinhood```
-   * ```ETrade```
-   * ```Alpaca```
-   * ```WeBull```
-   * ```Stash```
-   * ```InteractiveBrokers```
-   * ```Public```
    * ```Coinbase```
    * ```Kraken```
-   * ```CoinbasePro```
    * ```CryptoCom```
    * ```Binance```
    * ```Gemini```
    * ```OkCoin```
    * ```KuCoin```
-   * ```Etoro```
    * ```CexIo```
    * ```BinanceInternational```
    * ```Bitstamp```
@@ -6519,7 +6779,6 @@ export interface TransactionsBrokerBaseRequest {
    * ```Huobi```
    * ```Bitfinex```
    * ```KrakenDirect```
-   * ```Vanguard```
    * ```BinanceInternationalDirect```
    * ```Bybit```
    * ```CoinbasePrime```
@@ -6580,6 +6839,9 @@ export interface TransactionsBrokerBaseRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
 }
 
 export interface TransferBalanceFundingAvailability {
@@ -6637,6 +6899,24 @@ export interface TransferFee {
    * @format double
    */
   feeInFiat?: number
+}
+
+export interface TransferFeeDetails {
+  /**
+   * Units of gas used
+   * @format double
+   */
+  gasLimit?: number | null
+  /**
+   * The max amount of tip to be paid to validator
+   * @format double
+   */
+  maxPriorityFeePerGas?: number | null
+  /**
+   * The max amount of fee to be paid per gas
+   * @format double
+   */
+  maxFeePerGas?: number | null
 }
 
 export interface TransferFromAnotherAccountAvailabilityInfo {
@@ -6745,6 +7025,9 @@ export interface TransferIntegrationModel {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** Name of integration. */
   name?: string | null
 }
@@ -6811,6 +7094,9 @@ export interface TransferIntegrationWithLogoModel {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** Name of integration. */
   name?: string | null
   /** Integration logo URL. */
@@ -6822,7 +7108,7 @@ export interface TransferModel {
    * Mesh transfer identifier.
    * @format uuid
    */
-  id?: string
+  id: string
   /** Client transaction identifier. */
   clientTransactionId?: string | null
   /** Integration transaction identifier. */
@@ -6830,7 +7116,7 @@ export interface TransferModel {
   /** Client's user identifier. */
   userId?: string | null
   /** Transfer status. */
-  status?: 'pending' | 'succeeded' | 'failed'
+  status?: 'pending' | 'succeeded' | 'failed' | 'expired'
   /**
    * Transfer amount in fiat.
    * @format double
@@ -6875,6 +7161,11 @@ export interface TransferModel {
   from?: TransferIntegrationWithLogoModel | null
   /** Transfer hash. */
   hash?: string | null
+  /**
+   * Sub-client identifier.
+   * @format uuid
+   */
+  subClientId?: string | null
   /**
    * Transfer info url on blockchain explorer.
    * @format uri
@@ -6924,6 +7215,10 @@ export interface TransferModel {
   fundingMethods?: TransferFundingModel[] | null
   /** Transfer Destination Address. */
   destinationAddress?: string | null
+  /** Transfer Refund Address. */
+  refundAddress?: string | null
+  /** Bridging operation details. */
+  bridgingDetails?: BridgingTransferDetailsModel | null
 }
 
 export interface TransferModelPaginationResponse {
@@ -6951,6 +7246,8 @@ export interface TransferModelPaginationResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -6971,7 +7268,7 @@ export type TransferOrderByFields =
   | 'symbol'
   | 'networkName'
 
-export type TransferStatus = 'pending' | 'succeeded' | 'failed'
+export type TransferStatus = 'pending' | 'succeeded' | 'failed' | 'expired'
 
 export interface TransferToAddress {
   /**
@@ -7006,11 +7303,17 @@ export interface TransferToAddressWithAmount {
    * @format double
    */
   amount?: number | null
+  /**
+   * Transfer amount in fiat which is requested by client to be shown as amount in fiat.
+   * It will be shown to end-user if and only if it's difference with actual amount in fiat is less that 1%.
+   * @format double
+   */
+  displayAmountInFiat?: number | null
 }
 
 export interface TransferTravelRuleOptions {
-  clientName?: string | null
   transferType?: TransferTypeEnum | null
+  clientName?: string | null
   clientType?:
     | 'undefined'
     | 'wallet'
@@ -7022,9 +7325,11 @@ export interface TransferTravelRuleOptions {
     | 'neobank'
     | 'iGaming'
     | 'aggregator'
+  /** @format uuid */
+  clientId?: string
 }
 
-export type TransferTypeEnum = 'deposit' | 'payment' | 'onramp'
+export type TransferTypeEnum = 'deposit' | 'payment' | 'onramp' | 'fiatOnRamp' | 'fiatOffRamp'
 
 export interface TransferVerificationRequest {
   integrationId?: string | null
@@ -7054,6 +7359,8 @@ export interface TransferVerificationResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -7078,7 +7385,6 @@ export interface TransfersBrokerCreateCryptocurrencyTransactionRequest {
    * ```Robinhood```
    * ```Coinbase```
    * ```Kraken```
-   * ```CoinbasePro```
    * ```CryptoCom```
    * ```Binance```
    * ```Gemini```
@@ -7103,6 +7409,11 @@ export interface TransfersBrokerCreateCryptocurrencyTransactionRequest {
    * ```BinanceConnect```
    * ```RevolutConnect```
    * ```BinancePay```
+   * ```BybitDirect```
+   * ```ParibuOAuth```
+   * ```PayPalConnect```
+   * ```CoinbaseRamp```
+   * ```BybitDirectMobile```
    * ```DeFiWallet```
    */
   type:
@@ -7160,6 +7471,9 @@ export interface TransfersBrokerCreateCryptocurrencyTransactionRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** Additional data to send on-chain (optional, depends on an integration) */
   data?: string | null
   /**
@@ -7208,6 +7522,8 @@ export interface TransfersBrokerCreateCryptocurrencyTransactionRequest {
   challengeId?: string | null
   tryAnotherMfa?: boolean
   travelRuleOptions?: TransferTravelRuleOptions | null
+  /** Store the preview id to be used for the transaction. Can be used as idempotency key for external API calls. */
+  previewId?: string | null
 }
 
 export interface TransfersBrokerCryptocurrencyDepositAddressRequest {
@@ -7223,7 +7539,6 @@ export interface TransfersBrokerCryptocurrencyDepositAddressRequest {
    * ```Robinhood```
    * ```Coinbase```
    * ```Kraken```
-   * ```CoinbasePro```
    * ```CryptoCom```
    * ```Binance```
    * ```Gemini```
@@ -7248,6 +7563,11 @@ export interface TransfersBrokerCryptocurrencyDepositAddressRequest {
    * ```BinanceConnect```
    * ```RevolutConnect```
    * ```BinancePay```
+   * ```BybitDirect```
+   * ```ParibuOAuth```
+   * ```PayPalConnect```
+   * ```CoinbaseRamp```
+   * ```BybitDirectMobile```
    * ```DeFiWallet```
    */
   type:
@@ -7305,6 +7625,9 @@ export interface TransfersBrokerCryptocurrencyDepositAddressRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * Symbol of the required cryptocurrency, e.g. ETH or BTC.
    * Can be used instead of the `AddressType` field.
@@ -7334,7 +7657,6 @@ export interface TransfersBrokerCryptocurrencyTransactionDetailsRequest {
    * ```Robinhood```
    * ```Coinbase```
    * ```Kraken```
-   * ```CoinbasePro```
    * ```CryptoCom```
    * ```Binance```
    * ```Gemini```
@@ -7359,6 +7681,11 @@ export interface TransfersBrokerCryptocurrencyTransactionDetailsRequest {
    * ```BinanceConnect```
    * ```RevolutConnect```
    * ```BinancePay```
+   * ```BybitDirect```
+   * ```ParibuOAuth```
+   * ```PayPalConnect```
+   * ```CoinbaseRamp```
+   * ```BybitDirectMobile```
    * ```DeFiWallet```
    */
   type:
@@ -7416,6 +7743,9 @@ export interface TransfersBrokerCryptocurrencyTransactionDetailsRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /** Type of the address of the transferred asset. Can be used instead of the `Symbol` field. */
   addressType?: CryptocurrencyAddressType | null
   /** Transaction Id by the financial institution */
@@ -7439,7 +7769,6 @@ export interface TransfersBrokerTransactionsListRequest {
    * ```Robinhood```
    * ```Coinbase```
    * ```Kraken```
-   * ```CoinbasePro```
    * ```CryptoCom```
    * ```Binance```
    * ```Gemini```
@@ -7464,6 +7793,11 @@ export interface TransfersBrokerTransactionsListRequest {
    * ```BinanceConnect```
    * ```RevolutConnect```
    * ```BinancePay```
+   * ```BybitDirect```
+   * ```ParibuOAuth```
+   * ```PayPalConnect```
+   * ```CoinbaseRamp```
+   * ```BybitDirectMobile```
    * ```DeFiWallet```
    */
   type:
@@ -7521,6 +7855,9 @@ export interface TransfersBrokerTransactionsListRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * Number of records to include in the response.
    *
@@ -7547,6 +7884,12 @@ export interface TransfersBrokerTransactionsListRequest {
   from?: number | null
 }
 
+export interface TrueAuthAuthRequest {
+  requestHeaders: Record<string, string | null>
+  cookies: Record<string, string>[] | null
+  userAgent: string | null
+}
+
 export interface UpdateTransferModel {
   /**
    * Mesh transfer identifier.
@@ -7560,7 +7903,7 @@ export interface UpdateTransferModel {
   /** Client's user identifier. */
   userId?: string | null
   /** Transfer status. */
-  status?: 'pending' | 'succeeded' | 'failed'
+  status?: 'pending' | 'succeeded' | 'failed' | 'expired'
   /**
    * Transfer amount in fiat.
    * @format double
@@ -7595,7 +7938,7 @@ export interface UpdateTransferModel {
 
 export interface UpdateTransferResponse {
   /** The status of the transfer. */
-  status?: 'pending' | 'succeeded' | 'failed'
+  status?: 'pending' | 'succeeded' | 'failed' | 'expired'
   /** The status details of the transfer. */
   statusDetails?:
     | 'unknown'
@@ -7619,6 +7962,7 @@ export interface UpdateTransferResponse {
     | 'addressWhitelistRequired'
     | 'secondMfaRequired'
     | 'emailConfirmationApprovalRequired'
+    | 'travelRuleRequired'
   /** Error message, if the operation did not complete successfully. */
   errorMessage?: string | null
   /** Result of the transfer initiation. */
@@ -7640,6 +7984,8 @@ export interface UpdateTransferResponseApiResult {
   message?: string | null
   /** User-friendly display message that can be presented to the end user */
   displayMessage?: string | null
+  /** An error grouping hash from string components and caller information. Used by bugsnag on FE for correct error grouping */
+  readonly errorHash?: string | null
   /**
    * Strictly-typed error type that is explaining the reason of an unsuccessful status of the operation.
    * All possible error types are available in the documentation.
@@ -7711,6 +8057,9 @@ export interface UpdateTransferStatusRequest {
     | 'paribuOAuth'
     | 'payPalConnect'
     | 'binanceTrDirect'
+    | 'coinbaseRamp'
+    | 'bybitDirectMobile'
+    | 'sandbox'
   /**
    * Id of the executed transfer.
    * @minLength 1
@@ -7974,27 +8323,6 @@ export class FrontApi<SecurityDataType extends unknown> extends HttpClient<Secur
         secure: true,
         format: 'json',
         ...params
-      }),
-
-    /**
-     * No description
-     *
-     * @tags Assets
-     * @name V1AssetsEquityPriceDetail
-     * @summary Get symbol price
-     * @request GET:/api/v1/assets/equity/{symbol}/price
-     * @secure
-     * @response `200` `B2BPriceInfoApiResult` OK
-     * @response `400` `ApiResult` Bad Request
-     * @response `401` `any` Unauthorized
-     */
-    v1AssetsEquityPriceDetail: (symbol: string, params: RequestParams = {}) =>
-      this.request<B2BPriceInfoApiResult, ApiResult>({
-        path: `/api/v1/assets/equity/${symbol}/price`,
-        method: 'GET',
-        secure: true,
-        format: 'json',
-        ...params
       })
   }
   balance = {
@@ -8174,7 +8502,7 @@ export class FrontApi<SecurityDataType extends unknown> extends HttpClient<Secur
      * @request POST:/api/v1/linktoken
      * @secure
      * @response `200` `LinkTokenModelApiResult` Link token created.
-     * @response `400` `ApiResult` BadRequest can happen in following cases: <list type="number"><item><description>userId parameter not specified</description></item></list>
+     * @response `400` `ApiResult` BadRequest can happen in following cases: <list type="number"><item><description>userId parameter not specified</description></item><item><description>Network not supported by the selected DeFi wallet.</description></item></list>
      * @response `401` `any` Unauthorized: Client Id or Client Secret are not correct or missing.
      * @response `404` `ApiResult` API Client not found.
      */
@@ -8396,7 +8724,10 @@ export class FrontApi<SecurityDataType extends unknown> extends HttpClient<Secur
         | 'bybitDirect'
         | 'paribuOAuth'
         | 'payPalConnect'
-        | 'binanceTrDirect',
+        | 'binanceTrDirect'
+        | 'coinbaseRamp'
+        | 'bybitDirectMobile'
+        | 'sandbox',
       query: {
         /** Id of the end-user */
         userId: string
@@ -8690,8 +9021,17 @@ export class FrontApi<SecurityDataType extends unknown> extends HttpClient<Secur
         MaxAmountInFiat?: number
         /** Order by column. */
         OrderBy?: TransferOrderByFields
+        /** Transfer hash. */
+        Hash?: string
+        /**
+         * Sub-client identifier.
+         * @format uuid
+         */
+        SubClientId?: string
         /** Value indicating if ordering is descending. */
         DescendingOrder?: boolean
+        /** Value indicating if Env is Sandbox. */
+        IsSandBox?: boolean
       },
       params: RequestParams = {}
     ) =>
@@ -8823,10 +9163,70 @@ export class FrontApi<SecurityDataType extends unknown> extends HttpClient<Secur
      * @response `400` `ProblemDetails` Bad Request
      * @response `500` `void` Internal Server Error
      */
-    v1CatalogSolanaGetLatestBlockhashCreate: (params: RequestParams = {}) =>
+    v1CatalogSolanaGetLatestBlockhashCreate: (
+      query?: {
+        chainId?: string
+      },
+      params: RequestParams = {}
+    ) =>
       this.request<StringApiResult, ProblemDetails | void>({
         path: `/api/v1/catalog/solana/getLatestBlockhash`,
         method: 'POST',
+        query: query,
+        secure: true,
+        format: 'json',
+        ...params
+      }),
+
+    /**
+     * No description
+     *
+     * @tags QuickNode
+     * @name V1CatalogSolanaGetTokenProgramCreate
+     * @request POST:/api/v1/catalog/solana/getTokenProgram
+     * @secure
+     * @response `200` `StringApiResult` OK
+     * @response `400` `ProblemDetails` Bad Request
+     * @response `500` `void` Internal Server Error
+     */
+    v1CatalogSolanaGetTokenProgramCreate: (
+      query?: {
+        chainId?: string
+        token?: string
+      },
+      params: RequestParams = {}
+    ) =>
+      this.request<StringApiResult, ProblemDetails | void>({
+        path: `/api/v1/catalog/solana/getTokenProgram`,
+        method: 'POST',
+        query: query,
+        secure: true,
+        format: 'json',
+        ...params
+      }),
+
+    /**
+     * No description
+     *
+     * @tags QuickNode
+     * @name V1CatalogSolanaIsTokenAddressCreatedCreate
+     * @request POST:/api/v1/catalog/solana/isTokenAddressCreated
+     * @secure
+     * @response `200` `StringApiResult` OK
+     * @response `400` `ProblemDetails` Bad Request
+     * @response `500` `void` Internal Server Error
+     */
+    v1CatalogSolanaIsTokenAddressCreatedCreate: (
+      query?: {
+        chainId?: string
+        address?: string
+      },
+      params: RequestParams = {}
+    ) =>
+      this.request<StringApiResult, ProblemDetails | void>({
+        path: `/api/v1/catalog/solana/isTokenAddressCreated`,
+        method: 'POST',
+        query: query,
         secure: true,
         format: 'json',
         ...params

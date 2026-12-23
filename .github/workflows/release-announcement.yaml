@@ -1,0 +1,51 @@
+name: Post release announcements
+
+on:
+  release:
+    types: [published]
+  workflow_call:
+    inputs:
+      tag_name:
+        type: string
+        required: true
+      html_url:
+        type: string
+        required: true
+
+permissions:
+  contents: read # SR-20: read-only
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          fetch-depth: 0 # REQUIRED for tags
+
+      - name: Determine version bump
+        id: version_details
+        uses: ./.github/actions/version-details
+
+      - name: Send release announcement to Slack
+        uses: slackapi/slack-github-action@91efab103c0de0a537f72a35f6b8cda0ee76bf0a # v2.1.1
+        with:
+          webhook: ${{ secrets.SLACK_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            blocks:
+              - type: "header"
+                text:
+                  type: "plain_text"
+                  text: ":react: Web SDK Release: ${{ inputs.tag_name || github.event.release.tag_name }}"
+                  emoji: true
+              - type: "section"
+                text:
+                  type: "mrkdwn"
+                  text: "${{ steps.version_details.outputs.message }}"
+              - type: "section"
+                text:
+                  type: "mrkdwn"
+                  text: "<!subteam^S091246FEDR> view release on <${{ inputs.html_url || github.event.release.html_url }}|${{ github.repository }}>"

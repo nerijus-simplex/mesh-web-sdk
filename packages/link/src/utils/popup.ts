@@ -1,4 +1,4 @@
-import { Language, LinkStyle } from './types'
+import { LinkStyle } from './types'
 import { getLinkStyle, getNumber } from './style'
 
 const popupId = 'mesh-link-popup'
@@ -29,6 +29,7 @@ const getStylesContent = (style?: LinkStyle) => `
     align-items: center;
     justify-content: center;
     z-index: 10000;
+    pointer-events: auto;
   }
 
   #${backdropId} {
@@ -89,6 +90,10 @@ const getStylesContent = (style?: LinkStyle) => `
   }
 `
 
+export function buildIframeAllowPolicy(origin: string): string {
+  return `clipboard-read *; clipboard-write *; camera ${origin}; microphone ${origin}`
+}
+
 export function removePopup(): void {
   const existingPopup = window.document.getElementById(popupId)
   existingPopup?.parentElement?.removeChild(existingPopup)
@@ -97,10 +102,7 @@ export function removePopup(): void {
   existingStyles?.parentElement?.removeChild(existingStyles)
 }
 
-export function addPopup(
-  iframeLink: string,
-  language: Language | undefined
-): void {
+export function addPopup(iframeLink: string): void {
   removePopup()
 
   const styleElement = document.createElement('style')
@@ -109,12 +111,11 @@ export function addPopup(
   styleElement.textContent = getStylesContent(style)
   window.document.head.appendChild(styleElement)
 
-  iframeLink = `${iframeLink}${iframeLink.includes('?') ? '&' : '?'}lng=${
-    language || 'en'
-  }`
-
   const popupRootElement = document.createElement('div')
   popupRootElement.id = popupId
+  // A react-aria modal on the host page would otherwise pull focus back out of
+  // the Link iframe. react-aria leaves elements with this attribute alone.
+  popupRootElement.dataset.reactAriaTopLayer = 'true'
   const popupBackdropElement = document.createElement('div')
   popupBackdropElement.id = backdropId
   popupRootElement.appendChild(popupBackdropElement)
@@ -123,7 +124,7 @@ export function addPopup(
   const iframeElement = document.createElement('iframe')
   iframeElement.id = iframeId
   iframeElement.src = iframeLink
-  iframeElement.allow = 'clipboard-read *; clipboard-write *'
+  iframeElement.allow = buildIframeAllowPolicy(new URL(iframeLink).origin)
   popupContentElement.appendChild(iframeElement)
   popupRootElement.appendChild(popupContentElement)
   window.document.body.appendChild(popupRootElement)

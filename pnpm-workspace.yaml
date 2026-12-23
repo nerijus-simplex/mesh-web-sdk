@@ -1,0 +1,95 @@
+packages:
+  - 'examples/*'
+  - 'packages/*'
+
+# --- Supply-chain policy (PRG-324 / SR-16 Dependency Security) ---
+# 1440 minutes = 24h cooldown before a freshly published version can be resolved.
+# This is also pnpm 11's default; it is set explicitly so the control is auditable
+# in-repo and survives a change to the upstream default.
+# Strict mode makes a violation a hard install failure rather than a silent
+# fallback to an older version.
+#
+# Deliberately NO minimumReleaseAgeExclude, not even for our own @meshconnect
+# scope. A compromised publish token on a legitimate scope is exactly the attack
+# this mitigates (cf. the nx and chalk/debug incidents, both legitimate-scope
+# publishes), and @meshconnect is a scope on public npm, not a registry under our
+# control - so SR-16's carve-out for internally hosted registries does not apply.
+# The cost is a 24h wait before a same-day internal release can be consumed here,
+# which is the intended behaviour rather than a problem to work around.
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+
+# pnpm 11 defaults link-workspace-packages to false, which would resolve
+# @meshconnect/node-api and @meshconnect/web-link-sdk from the registry instead
+# of linking the local sources the way yarn workspaces did.
+linkWorkspacePackages: true
+
+# Governs local/dev installs. CI installs with --ignore-scripts, so no dependency
+# script runs there at all, and the one script we do need is a separate CI step.
+#
+# pnpm 11 renamed onlyBuiltDependencies (array) to allowBuilds (map), and
+# strictDepBuilds now defaults to true, so any dependency with an install script
+# that is missing here is a hard install failure and pnpm rewrites this file with
+# placeholders. Keep this list complete.
+allowBuilds:
+  esbuild: true # postinstall: fetches/links the platform binary (via vite)
+  bufferutil: true # node-gyp-build; optional dep of rpc-websockets
+  utf-8-validate: true # node-gyp-build; optional dep of rpc-websockets
+  # Via jest-haste-map (jest 30). The script only builds from source when
+  # npm_config_build_from_source=true; the prebuilt binary is an optional dep.
+  '@parcel/watcher': false
+
+# --- Security pins, migrated 1:1 from the "resolutions" field in package.json ---
+# pnpm 11 does not read "resolutions" (nor the "pnpm" field) from package.json,
+# so these must live here or they are silently dropped.
+overrides:
+  # pnpm has no `**` glob, so these are scoped by version range, leaving the
+  # minimatch 3.x chain that eslint 7 and glob 7 need.
+  # PRG-2116: minimatch >=7.4.0 <=11.0.7 (escape() mismatch) has no 9.x fix.
+  # 9.x comes via @typescript-eslint and glob 10; both only use the named
+  # `minimatch` export and Minimatch class, unchanged in 11.
+  'minimatch@9': '11.0.19'
+  # The 5.x line has its own advisory (>=4.0.0 <5.0.9) and arrives via
+  # minimatch 11.
+  'brace-expansion@1': '1.1.21'
+  'brace-expansion@5': '5.0.12'
+  'flatted': '3.4.2'
+  'handlebars': '4.7.10'
+  'axios': '1.20.0'
+  'bn.js': '5.2.3'
+  'esbuild': '0.25.12'
+  'vite': '6.4.6'
+  'rollup': '4.62.0'
+  # Refreshed while migrating: the previous pins (8.5.15 / 3.3.12) had since become
+  # vulnerable themselves. Both stay within vite's `postcss: ^8.5.3` requirement.
+  'postcss': '8.5.26'
+  'nanoid': '3.3.18'
+  # New pin: swagger-typescript-api pulls js-yaml 4.1.x, which
+  # has several DoS/prototype-pollution advisories fixed in 4.3.1.
+  'js-yaml@3': '3.15.2'
+  'js-yaml@4': '4.3.2'
+  # jayson (via @meshconnect/solana-web3.js) declares ^8.3.2; <11.1.1 is a
+  # moderate advisory. jayson consumes it as `require('uuid').v4`, a named export
+  # v11 still provides in CJS, so the cross-major override is safe here.
+  'uuid': '11.1.1'
+  # <3.1.5 is host confusion (backslash authority / IDN canonicalisation).
+  'fast-uri': '3.1.9'
+  'follow-redirects': '1.16.2'
+  '@babel/plugin-transform-modules-systemjs': '7.29.7'
+  '@tootallnate/once': '2.0.1'
+  'form-data': '4.0.6'
+  # PRG-894: Dependabot alerts on transitive deps. dompurify arrives via
+  # swagger-typescript-api -> yummies (node-api codegen, not shipped); the rest
+  # via the vite/postcss chain.
+  'dompurify': '3.5.2'
+  'source-map-js': '1.2.2'
+  # PRG-2116: Dependabot alerts on transitive deps. cross-spawn via eslint 7;
+  # ws 7 via jayson, ws 8 via rpc-websockets and jsdom.
+  # Unlike the rest, ws is a runtime dependency of the published Link SDK
+  # (@meshconnect/uwc-bridge-parent -> @solana/web3.js -> jayson/rpc-websockets).
+  # These overrides only fix this repo's lockfile, not SDK consumers'. Their
+  # declared ranges (jayson ws ^7.5.10, rpc-websockets ws ^8.5.0) already allow
+  # the patched versions, so consumers get them on a fresh resolve.
+  'cross-spawn': '7.1.2'
+  'ws@7': '7.5.16'
+  'ws@8': '8.23.4'
